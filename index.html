@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeachHub — Authenticaton</title>
+  
+  <link rel="stylesheet" href="style.css?v=1785041015">
+  <link rel="stylesheet" href="css/auth.css?v=1785041015">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=1785041015">
+  <style>
+    @keyframes float {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(30px, -50px); }
+    }
+    .auth-container {
+      position: relative; z-index: 10; width: 100%; max-width: 440px; padding: 2.5rem; text-align: center; border-radius: var(--radius-2xl);
+    }
+    .form-section {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+    .form-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .input-icon-wrapper {
+      position: relative;
+      margin-bottom: 1.25rem;
+      text-align: left;
+    }
+    .input-icon-wrapper i {
+      position: absolute;
+      left: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .input-icon-wrapper input {
+      padding-left: 3rem;
+      height: 48px;
+    }
+    .toggle-link {
+      color: var(--primary);
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .toggle-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body style="margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--bg-main);">
+
+  <div class="auth-bg">
+    <div class="auth-bg-noise"></div>
+    <div class="auth-bg-gradient"></div>
+    <div class="auth-bg-grid"></div>
+    <div class="auth-orb" style="top: 10%; left: 15%; width: 300px; height: 300px; background: rgba(99,102,241,0.3); filter: blur(100px); animation: float 10s infinite ease-in-out alternate;"></div>
+    <div class="auth-orb" style="bottom: 10%; right: 15%; width: 400px; height: 400px; background: rgba(16,185,129,0.2); filter: blur(120px); animation: float 12s infinite ease-in-out alternate-reverse;"></div>
+  </div>
+
+  <div class="glass-card auth-container">
+    
+    <div style="display: flex; justify-content: center; margin-bottom: 1.5rem;">
+      <div class="brand-icon-box" style="width: 56px; height: 56px; font-size: 1.75rem; border-radius: 14px;">
+        <i class="fa-solid fa-bolt"></i>
+      </div>
+    </div>
+    
+    <!-- LOGIN FORM -->
+    <div id="login-section" class="form-section active">
+      <h1 style="font-size: 1.75rem; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: 700;">Welcome Back</h1>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem;">Login to your TeachHub account</p>
+
+      <form id="login-form" onsubmit="event.preventDefault(); handleLogin();">
+        <div class="input-icon-wrapper">
+          <label class="form-label">Username</label>
+          <i class="fa-regular fa-user" style="top: 38px"></i>
+          <input type="text" id="login-username" class="glass-input" placeholder="Enter username" required>
+        </div>
+        
+        <div class="input-icon-wrapper">
+          <label class="form-label">Password</label>
+          <i class="fa-solid fa-lock" style="top: 38px"></i>
+          <input type="password" id="login-password" class="glass-input" placeholder="Enter password" required>
+        </div>
+        
+        <button type="submit" class="uiverse-btn uiverse-btn-primary" style="width: 100%; height: 48px; font-size: 1rem; margin-top: 1rem;">
+          Login
+        </button>
+      </form>
+      
+      <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+        Don't have an account? <span class="toggle-link" onclick="toggleView('register')">Register here</span>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="register-section" class="form-section">
+      <h1 style="font-size: 1.75rem; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: 700;">Create Account</h1>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem;">Join TeachHub today</p>
+
+      <form id="register-form" onsubmit="event.preventDefault(); handleRegister();">
+        <div class="input-icon-wrapper">
+          <label class="form-label">Username</label>
+          <i class="fa-regular fa-user" style="top: 38px"></i>
+          <input type="text" id="reg-username" class="glass-input" placeholder="Enter username" required>
+        </div>
+        
+        <div class="input-icon-wrapper">
+          <label class="form-label">Email (Gmail)</label>
+          <i class="fa-regular fa-envelope" style="top: 38px"></i>
+          <input type="email" id="reg-email" class="glass-input" placeholder="Enter your gmail" required>
+        </div>
+        
+        <div class="input-icon-wrapper">
+          <label class="form-label">Phone Number</label>
+          <i class="fa-solid fa-phone" style="top: 38px"></i>
+          <input type="tel" id="reg-phone" class="glass-input" placeholder="Enter phone number" required>
+        </div>
+        
+        <div class="input-icon-wrapper">
+          <label class="form-label">Password</label>
+          <i class="fa-solid fa-lock" style="top: 38px"></i>
+          <input type="password" id="reg-password" class="glass-input" placeholder="Create password" required>
+        </div>
+        
+        <button type="submit" class="uiverse-btn uiverse-btn-primary" style="width: 100%; height: 48px; font-size: 1rem; margin-top: 0.5rem;">
+          Register Account
+        </button>
+      </form>
+      
+      <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+        Already have an account? <span class="toggle-link" onclick="toggleView('login')">Login here</span>
+      </div>
+    </div>
+    
+  </div>
+
+  <script src="script.js?v=1785041015"></script>
+  <script>
+    function toggleView(view) {
+      document.getElementById('login-section').classList.remove('active');
+      document.getElementById('register-section').classList.remove('active');
+      if (view === 'login') {
+        document.getElementById('login-section').classList.add('active');
+      } else {
+        document.getElementById('register-section').classList.add('active');
+      }
+    }
+
+    function handleRegister() {
+      const username = document.getElementById('reg-username').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-password').value; // plaintext for frontend demo
+      
+      let users = Store.get('all_users', []);
+      if (users.find(u => u.username === username)) {
+        alert("Username already exists! Please choose another.");
+        return;
+      }
+      
+      const newUser = {
+        id: 'u_' + Date.now(),
+        username: username,
+        name: username, // display name
+        email: email,
+        phone: phone,
+        password: password,
+        subject: 'General'
+      };
+      
+      users.push(newUser);
+      Store.set('all_users', users);
+      
+      Auth.setCurrentUser(newUser);
+      window.location.href = 'dashboard.html';
+    }
+
+    function handleLogin() {
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      
+      let users = Store.get('all_users', []);
+      const user = users.find(u => u.username === username && u.password === password);
+      
+      if (user) {
+        Auth.setCurrentUser(user);
+        window.location.href = 'dashboard.html';
+      } else {
+        alert("Invalid username or password! Please try again.");
+      }
+    }
+  </script>
+
+</body>
+</html>

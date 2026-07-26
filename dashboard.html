@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeachHub — Dashboard</title>
+  <meta name="description" content="TeachHub Dashboard — Overview of your classes, students, attendance, and performance analytics.">
+
+  <!-- Style Sheets -->
+  <link rel="stylesheet" href="style.css?v=1785041015">
+  
+  <!-- Font Awesome & Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=1785041015">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css?v=1785041015">
+
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js?v=1785041015"></script>
+</head>
+<body>
+
+  <!-- 1. MODERN TOP NAVIGATION BAR (TOPBAR) -->
+  <header class="topbar">
+    <div class="topbar-container">
+      
+      <!-- Brand Logo -->
+      <div class="topbar-brand" onclick="window.location.href='index.html'">
+        <div class="brand-icon-box">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <span class="brand-text">TeachHub</span>
+        <span class="brand-badge">PRO</span>
+      </div>
+
+      <!-- Center Primary Navigation -->
+      <nav class="topbar-nav" id="topbar-nav">
+        <a href="dashboard.html" class="topbar-link active">
+          <i class="fa-solid fa-house"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="classes.html" class="topbar-link">
+          <i class="fa-solid fa-school"></i>
+          <span>Classes</span>
+        </a>
+        <a href="students.html" class="topbar-link">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>Students</span>
+        </a>
+        <a href="attendance.html" class="topbar-link">
+          <i class="fa-solid fa-clipboard-user"></i>
+          <span>Attendance</span>
+        </a>
+        <a href="schedule.html" class="topbar-link">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Schedule</span>
+        </a>
+        <a href="chat.html" class="topbar-link">
+          <i class="fa-solid fa-comments"></i>
+          <span>Messages</span>
+          <span class="nav-badge-pill">3</span>
+        </a>
+        <a href="settings.html" class="topbar-link">
+          <i class="fa-solid fa-gear"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <!-- Top Right Corner Toolbar -->
+      <div class="topbar-toolbar">
+        <button class="toolbar-btn" title="Quick Search" onclick="showToast({type:'info',title:'Search',message:'Quick search activated'})">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
+        <button class="toolbar-btn" title="Notifications" onclick="showToast({type:'info',title:'Notifications',message:'3 unread notifications'})">
+          <i class="fa-regular fa-bell"></i>
+          <span class="notif-dot-active"></span>
+        </button>
+
+        <div class="user-profile-chip" title="Profile Settings" onclick="window.location.href='settings.html'">
+          <div class="user-avatar-circle">TL</div>
+          <span class="user-name-text">Trúc Linh</span>
+        </div>
+
+        <button class="btn-signout" onclick="Auth.logout()">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- 2. MAIN DASHBOARD CONTENT AREA -->
+  <main class="main-wrapper">
+
+    <!-- Welcome Hero Banner -->
+    <section class="welcome-banner animate-fade delay-1">
+      <div class="welcome-content">
+        <div class="welcome-badge-pill">
+          <i class="fa-solid fa-sparkles"></i> Overview Dashboard
+        </div>
+        <h1 class="welcome-title">
+          <span id="welcome-greeting">Good morning</span>, <span id="welcome-name">Trúc Linh</span>! 👋
+        </h1>
+        <p class="welcome-subtitle">
+          You have <strong id="wc-lessons">2 lessons</strong> today and <strong id="wc-pending">3 classes pending attendance</strong>.
+        </p>
+        <div class="welcome-meta-row">
+          <div class="meta-item">
+            <span id="welcome-time-label"><i class="fa-solid fa-sun" style="color: #F59E0B"></i> Morning</span>
+          </div>
+          <div class="meta-item">
+            <i class="fa-regular fa-calendar-check"></i>
+            <span id="welcome-date">Loading date...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-illustration">
+        <div class="illustr-circle">
+          🎓
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Action Bar -->
+    <section class="action-bar animate-fade delay-2">
+      <button class="action-btn btn-blue" onclick="openAttendanceModal()">
+        <i class="fa-solid fa-square-check"></i> Take Attendance
+      </button>
+      <button class="action-btn btn-cyan" onclick="openAddClassModal()">
+        <i class="fa-solid fa-plus"></i> Add Class
+      </button>
+      <button class="action-btn btn-emerald" onclick="openAddStudentModal()">
+        <i class="fa-solid fa-user-plus"></i> Add Student
+      </button>
+      <button class="action-btn btn-outline" onclick="window.location.href='schedule.html'">
+        <i class="fa-solid fa-calendar-days"></i> View Schedule
+      </button>
+      <button class="action-btn btn-outline" onclick="window.location.href='chat.html'">
+        <i class="fa-solid fa-comments"></i> Messages
+      </button>
+    </section>
+
+    <!-- Stat Cards Grid -->
+    <section class="stats-grid animate-fade delay-3">
+      
+      <div class="glass-card stat-card">
+        <div class="stat-header">
+          <div class="stat-icon-pill indigo">
+            <i class="fa-solid fa-school"></i>
+          </div>
+          <div class="stat-trend-chip up">
+            <i class="fa-solid fa-arrow-trend-up"></i> +2 from last month
+          </div>
+        </div>
+        <div>
+          <div class="stat-val-text" id="stat-classes">4</div>
+          <div class="stat-lbl-text">Active Classes</div>
+        </div>
+      </div>
+
+      <div class="glass-card stat-card">
+        <div class="stat-header">
+          <div class="stat-icon-pill cyan">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div class="stat-trend-chip up">
+            <i class="fa-solid fa-arrow-trend-up"></i> +12 from last month
+          </div>
+        </div>
+        <div>
+          <div class="stat-val-text" id="stat-students">145</div>
+          <div class="stat-lbl-text">Total Students</div>
+        </div>
+      </div>
+
+      <div class="glass-card stat-card">
+        <div class="stat-header">
+          <div class="stat-icon-pill emerald">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </div>
+          <div class="stat-trend-chip up">
+            <i class="fa-solid fa-arrow-trend-up"></i> +1.2% rate
+          </div>
+        </div>
+        <div>
+          <div class="stat-val-text" id="stat-attendance">96%</div>
+          <div class="stat-lbl-text">Attendance Rate</div>
+        </div>
+      </div>
+
+      <div class="glass-card stat-card">
+        <div class="stat-header">
+          <div class="stat-icon-pill rose">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div class="stat-trend-chip up">
+            <i class="fa-solid fa-arrow-trend-up"></i> +0.3 avg
+          </div>
+        </div>
+        <div>
+          <div class="stat-val-text" id="stat-gpa">8.6</div>
+          <div class="stat-lbl-text">Avg Grade Performance</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Analytics Charts Grid -->
+    <section class="charts-grid animate-fade delay-4">
+      
+      <div class="chart-box-card">
+        <div class="box-header">
+          <div>
+            <div class="box-title">
+              <i class="fa-solid fa-chart-area"></i> Weekly Attendance Trends
+            </div>
+            <div class="box-sub">Daily student presence comparison</div>
+          </div>
+        </div>
+        <div class="chart-canvas-container">
+          <canvas id="line-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-box-card">
+        <div class="box-header">
+          <div>
+            <div class="box-title">
+              <i class="fa-solid fa-chart-pie"></i> Student Distribution
+            </div>
+            <div class="box-sub">Active students per class section</div>
+          </div>
+        </div>
+        <div class="chart-canvas-container">
+          <canvas id="doughnut-chart"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Bottom Panels Grid -->
+    <section class="bottom-grid animate-fade delay-5">
+      
+      <div class="chart-box-card">
+        <div class="box-header">
+          <div>
+            <div class="box-title">
+              <i class="fa-solid fa-chart-column"></i> Average Grade by Class Section
+            </div>
+            <div class="box-sub">Updated based on recent assessments</div>
+          </div>
+        </div>
+        <div class="chart-canvas-container">
+          <canvas id="bar-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="stacked-column">
+        
+        <div class="chart-box-card">
+          <div class="box-header">
+            <div>
+              <div class="box-title">
+                <i class="fa-solid fa-bolt"></i> Recent Activity Feed
+              </div>
+            </div>
+          </div>
+          <div class="activity-list" id="activity-feed"></div>
+        </div>
+
+        <div class="chart-box-card">
+          <div class="box-header">
+            <div>
+              <div class="box-title">
+                <i class="fa-solid fa-building-columns"></i> Your Class Roster
+              </div>
+            </div>
+          </div>
+          <div id="recent-classes"></div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="script.js?v=1785041015"></script>
+
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance — TeachHub</title>
+  
+  <link rel="stylesheet" href="style.css?v=1785041015">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css?v=1785041015" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=1785041015">
+  <style>
+    .attendance-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; background: var(--card-bg); padding: 1.5rem; border-radius: var(--radius-xl); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.4); box-shadow: var(--shadow-sm); }
+    @media(max-width: 768px) { .attendance-controls { grid-template-columns: 1fr; } }
+    .attendance-stats { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .att-stat { flex: 1; min-width: 200px; text-align: center; padding: 1.25rem; background: var(--card-bg); border-radius: var(--radius-xl); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.4); box-shadow: var(--shadow-sm); }
+    .att-stat-val { font-size: 2rem; font-weight: 800; }
+    .att-stat-lbl { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-top: 0.25rem; }
+    .val-total { color: var(--text-primary); }
+    .val-present { color: var(--success); }
+    .val-absent { color: var(--error); }
+    .val-rate { color: var(--accent-cyan); }
+    
+    .attendance-grid { display: grid; grid-template-columns: 1fr 300px; gap: 1.5rem; }
+    @media(max-width: 992px) { .attendance-grid { grid-template-columns: 1fr; } }
+    
+    .attendance-list-card { background: var(--card-bg); border-radius: var(--radius-xl); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.4); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .att-list-header { padding: 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+    .att-list-title { font-weight: 700; font-size: 1.1rem; }
+    
+    .att-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .att-table th, .att-table td { padding: 1rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    .att-table th { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    .att-table tr:last-child td { border-bottom: none; }
+    .att-table tr:hover td { background: rgba(255,255,255,0.5); }
+    
+    .student-cell { display: flex; align-items: center; gap: 1rem; }
+    .student-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--primary-blue); font-size: 0.9rem; }
+    .student-name { font-weight: 600; color: var(--text-primary); }
+    .student-code { font-size: 0.75rem; color: var(--text-muted); }
+    
+    .status-toggle { display: flex; gap: 0.5rem; }
+    .toggle-btn { padding: 0.4rem 0.75rem; border-radius: var(--radius-full); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: var(--transition-fast); border: 1px solid var(--border); background: #fff; color: var(--text-secondary); }
+    .toggle-btn.active.present { background: var(--success-bg); color: var(--success); border-color: var(--success-border); }
+    .toggle-btn.active.absent { background: var(--error-bg); color: var(--error); border-color: var(--error-border); }
+    
+    .history-card { background: var(--card-bg); border-radius: var(--radius-xl); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.4); box-shadow: var(--shadow-sm); padding: 1.5rem; height: fit-content; }
+    .history-title { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem; }
+    .history-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+    .history-item { padding: 1rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    .history-item:last-child { border-bottom: none; }
+    .history-header { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+    .history-class { font-weight: 600; }
+    .history-date { font-size: 0.8rem; color: var(--text-muted); }
+    .history-bar { height: 6px; background: var(--error-bg); border-radius: 3px; overflow: hidden; display: flex; }
+    .history-fill { height: 100%; background: var(--success); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR (TOPBAR) -->
+  <header class="topbar">
+    <div class="topbar-container">
+      <div class="topbar-brand" onclick="window.location.href='index.html'">
+        <div class="brand-icon-box"><i class="fa-solid fa-bolt"></i></div>
+        <span class="brand-text">TeachHub</span>
+        <span class="brand-badge">PRO</span>
+      </div>
+      <nav class="topbar-nav" id="topbar-nav">
+        <a href="dashboard.html" class="topbar-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+        <a href="classes.html" class="topbar-link"><i class="fa-solid fa-school"></i><span>Classes</span></a>
+        <a href="students.html" class="topbar-link"><i class="fa-solid fa-graduation-cap"></i><span>Students</span></a>
+        <a href="attendance.html" class="topbar-link active"><i class="fa-solid fa-clipboard-user"></i><span>Attendance</span></a>
+        <a href="schedule.html" class="topbar-link"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
+        <a href="chat.html" class="topbar-link"><i class="fa-solid fa-comments"></i><span>Messages</span><span class="nav-badge-pill">3</span></a>
+        <a href="settings.html" class="topbar-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+      </nav>
+      <div class="topbar-toolbar">
+        <button class="toolbar-btn" title="Quick Search" onclick="showToast({type:'info',title:'Search',message:'Quick search activated'})"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button class="toolbar-btn" title="Notifications"><i class="fa-regular fa-bell"></i><span class="notif-dot-active"></span></button>
+        <div class="user-profile-chip" title="Profile Settings" onclick="window.location.href='settings.html'">
+          <div class="user-avatar-circle">TL</div>
+          <span class="user-name-text">Trúc Linh</span>
+        </div>
+        <button class="btn-signout" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Sign Out</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+    <section class="welcome-banner animate-fade delay-1" style="margin-bottom:1.5rem">
+      <div class="welcome-content" style="flex-direction: row; justify-content: space-between; align-items: center; width: 100%;">
+        <div>
+          <div class="welcome-badge-pill"><i class="fa-solid fa-clipboard-user"></i> Attendance</div>
+          <h1 class="welcome-title" style="margin: 0.5rem 0;">Điểm danh học sinh</h1>
+          <p class="welcome-subtitle">Chọn lớp và ngày để bắt đầu điểm danh.</p>
+        </div>
+        <div>
+          <button class="uiverse-btn uiverse-btn-primary" onclick="saveAttendance()">
+            <i class="fa-solid fa-save"></i> Lưu điểm danh
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="glass-card attendance-controls animate-fade delay-2">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Chọn lớp</label>
+        <select id="att-class-select" class="glass-input" style="appearance: none;"></select>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Ngày điểm danh</label>
+        <input type="date" id="att-date" class="glass-input">
+      </div>
+    </div>
+
+    <div class="attendance-stats animate-fade delay-3">
+      <div class="glass-card att-stat">
+        <div class="glass-card att-stat-val val-total" id="stat-total">0</div>
+        <div class="glass-card att-stat-lbl">Tổng HS</div>
+      </div>
+      <div class="glass-card att-stat">
+        <div class="glass-card att-stat-val val-present" id="stat-present">0</div>
+        <div class="glass-card att-stat-lbl">Có mặt</div>
+      </div>
+      <div class="glass-card att-stat">
+        <div class="glass-card att-stat-val val-absent" id="stat-absent">0</div>
+        <div class="glass-card att-stat-lbl">Vắng mặt</div>
+      </div>
+      <div class="glass-card att-stat">
+        <div class="glass-card att-stat-val val-rate" id="stat-rate">0%</div>
+        <div class="glass-card att-stat-lbl">Tỉ lệ</div>
+      </div>
+    </div>
+
+    <div class="attendance-grid animate-fade delay-4">
+      <div class="glass-card attendance-list-card">
+        <div class="att-list-header">
+          <div class="att-list-title">Danh sách học sinh</div>
+          <div style="display:flex;gap:1rem;font-size:0.85rem;font-weight:600">
+            <span style="color:var(--text-secondary);cursor:pointer" onclick="markAll('present')"><i class="fa-solid fa-check-double"></i> Tất cả có mặt</span>
+            <span style="color:var(--error);cursor:pointer" onclick="markAll('absent')"><i class="fa-solid fa-xmark"></i> Tất cả vắng</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="att-table">
+            <thead>
+              <tr>
+                <th>Học sinh</th>
+                <th>Trạng thái</th>
+                <th>Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody id="att-list-body">
+              <tr>
+                <td colspan="3" style="text-align:center;padding:3rem">
+                  <div style="color:var(--text-muted);margin-bottom:1rem;font-size:2rem"><i class="fa-regular fa-folder-open"></i></div>
+                  <h3 style="margin-bottom:0.5rem">Chưa chọn lớp</h3>
+                  <p style="color:var(--text-muted);font-size:0.9rem">Chọn lớp và ngày ở trên để bắt đầu điểm danh</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card history-card">
+        <div class="history-title">Lịch sử điểm danh</div>
+        <div class="history-subtitle">10 lần gần nhất</div>
+        <div id="att-history-list">
+          <div style="color:var(--text-muted);font-size:0.9rem;text-align:center;padding:2rem 0">Chưa có lịch sử điểm danh</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="script.js?v=1785041015"></script>
+  <script src="js/attendance.js?v=1785041015"></script>
+</body>
+</html>

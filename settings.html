@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — TeachHub</title>
+  
+  <link rel="stylesheet" href="style.css?v=1785041015">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css?v=1785041015" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=1785041015">
+  <style>
+    .settings-layout { display: grid; grid-template-columns: 240px 1fr; gap: 2rem; margin-top: 2rem; }
+    @media(max-width:768px){ .settings-layout { grid-template-columns: 1fr; } }
+    
+    .settings-nav { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.4); border-radius: var(--radius-xl); padding: 1rem; height: fit-content; position: sticky; top: 100px; backdrop-filter: blur(12px); box-shadow: var(--shadow-sm); }
+    .settings-tab { display: flex; align-items: center; gap: 0.75rem; padding: 0.875rem 1rem; border-radius: var(--radius-lg); font-size: 0.95rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: var(--transition-fast); margin-bottom: 4px; }
+    .settings-tab:hover { background: rgba(255,255,255,0.6); color: var(--primary-blue); }
+    .settings-tab.active { background: #fff; color: var(--primary-blue); box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .settings-tab i { font-size: 1.1rem; width: 20px; }
+    
+    .settings-panel { display: block; }
+    .settings-panel.hidden { display: none; }
+    
+    .panel-card { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.4); border-radius: var(--radius-xl); padding: 2rem; margin-bottom: 1.5rem; backdrop-filter: blur(12px); box-shadow: var(--shadow-sm); }
+    .panel-card-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 0.25rem; color: var(--text-primary); }
+    .panel-card-subtitle { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 2rem; }
+    
+    .avatar-upload-area { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem; }
+    .avatar-large { width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-blue-light), var(--primary-blue)); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: white; position: relative; overflow: hidden; flex-shrink: 0; border: 4px solid white; box-shadow: var(--shadow-md); }
+    .avatar-upload-btn { position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; cursor: pointer; font-size: 1.25rem; color: white; }
+    .avatar-large:hover .avatar-upload-btn { opacity: 1; }
+    
+    .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-row-info strong { display: block; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-primary); }
+    .settings-row-info span { font-size: 0.85rem; color: var(--text-muted); }
+    
+    .danger-zone { border-color: rgba(239,68,68,0.2); background: rgba(239,68,68,0.02); }
+    .danger-zone .panel-card-title { color: var(--error); }
+    
+    /* Toggle switch */
+    .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 34px; }
+    .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+    input:checked + .toggle-slider { background-color: var(--primary-blue); }
+    input:checked + .toggle-slider:before { transform: translateX(20px); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR (TOPBAR) -->
+  <header class="topbar">
+    <div class="topbar-container">
+      <div class="topbar-brand" onclick="window.location.href='index.html'">
+        <div class="brand-icon-box"><i class="fa-solid fa-bolt"></i></div>
+        <span class="brand-text">TeachHub</span>
+        <span class="brand-badge">PRO</span>
+      </div>
+      <nav class="topbar-nav" id="topbar-nav">
+        <a href="dashboard.html" class="topbar-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+        <a href="classes.html" class="topbar-link"><i class="fa-solid fa-school"></i><span>Classes</span></a>
+        <a href="students.html" class="topbar-link"><i class="fa-solid fa-graduation-cap"></i><span>Students</span></a>
+        <a href="attendance.html" class="topbar-link"><i class="fa-solid fa-clipboard-user"></i><span>Attendance</span></a>
+        <a href="schedule.html" class="topbar-link"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
+        <a href="chat.html" class="topbar-link"><i class="fa-solid fa-comments"></i><span>Messages</span><span class="nav-badge-pill">3</span></a>
+        <a href="settings.html" class="topbar-link active"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+      </nav>
+      <div class="topbar-toolbar">
+        <button class="toolbar-btn" title="Quick Search" onclick="showToast({type:'info',title:'Search',message:'Quick search activated'})"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button class="toolbar-btn" title="Notifications"><i class="fa-regular fa-bell"></i><span class="notif-dot-active"></span></button>
+        <div class="user-profile-chip" title="Profile Settings">
+          <div class="user-avatar-circle">TL</div>
+          <span class="user-name-text">Trúc Linh</span>
+        </div>
+        <button class="btn-signout" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Sign Out</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+    <section class="welcome-banner animate-fade delay-1" style="margin-bottom:0">
+      <div class="welcome-content">
+        <div class="welcome-badge-pill"><i class="fa-solid fa-gear"></i> Account Settings</div>
+        <h1 class="welcome-title" style="margin: 0.5rem 0;">Cài đặt tài khoản</h1>
+        <p class="welcome-subtitle">Tùy chỉnh thông tin cá nhân, bảo mật và giao diện.</p>
+      </div>
+    </section>
+
+    <div class="settings-layout animate-fade delay-2">
+      <!-- Settings Nav -->
+      <div class="glass-card settings-nav">
+        <div class="settings-tab active" data-tab="profile"><i class="fa-regular fa-user"></i> Thông tin cá nhân</div>
+        <div class="settings-tab" data-tab="security"><i class="fa-solid fa-shield-halved"></i> Bảo mật</div>
+        <div class="settings-tab" data-tab="appearance"><i class="fa-solid fa-palette"></i> Giao diện</div>
+        <div class="settings-tab" data-tab="notifications"><i class="fa-regular fa-bell"></i> Thông báo</div>
+        <div class="settings-tab" data-tab="danger" style="color:var(--error); margin-top: 1rem;"><i class="fa-solid fa-triangle-exclamation"></i> Vùng nguy hiểm</div>
+      </div>
+
+      <!-- Settings Content -->
+      <div>
+        <!-- Profile Panel -->
+        <div class="settings-panel" id="panel-profile">
+          <div class="glass-card">
+            <div class="glass-card-title">Thông tin cá nhân</div>
+            <div class="glass-card-subtitle">Cập nhật ảnh đại diện và thông tin của bạn</div>
+
+            <div class="avatar-upload-area">
+              <div class="avatar-large" id="avatar-preview">
+                TL
+                <label class="avatar-upload-btn" for="avatar-input" title="Đổi ảnh">
+                  <i class="fa-solid fa-camera"></i>
+                </label>
+              </div>
+              <input type="file" id="avatar-input" accept="image/*" style="display:none">
+              <div>
+                <div style="font-weight:700;margin-bottom:0.25rem;color:var(--text-primary)">Ảnh đại diện</div>
+                <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem">JPG, PNG, GIF tối đa 2MB</div>
+                <label for="avatar-input" class="uiverse-btn" style="padding: 0.5rem 1rem">
+                  <i class="fa-solid fa-upload"></i> Tải ảnh lên
+                </label>
+              </div>
+            </div>
+
+            <form id="profile-form">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+                <div class="form-group">
+                  <label class="form-label">Họ và tên</label>
+                  <input type="text" id="settings-name" class="glass-input" placeholder="Trúc Linh">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" id="settings-email" class="glass-input" readonly style="opacity:0.6;cursor:not-allowed" value="truclinh@teachhub.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Số điện thoại</label>
+                  <input type="tel" id="settings-phone" class="glass-input" placeholder="0901234567">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Môn dạy chính</label>
+                  <select id="settings-subject" class="glass-input" style="appearance: none;">
+                    <option value="">Chọn môn</option>
+                    <option value="Toán">Toán</option>
+                    <option value="Ngữ văn">Ngữ văn</option>
+                    <option value="Tiếng Anh">Tiếng Anh</option>
+                  </select>
+                </div>
+                <div class="form-group" style="grid-column:1/-1">
+                  <label class="form-label">Giới thiệu bản thân</label>
+                  <textarea id="settings-bio" class="glass-input" placeholder="Viết vài dòng giới thiệu bản thân..." rows="3"></textarea>
+                </div>
+              </div>
+              <div style="margin-top: 1rem">
+                <button type="submit" class="uiverse-btn uiverse-btn-primary"><i class="fa-solid fa-save"></i> Lưu thay đổi</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Security Panel -->
+        <div class="settings-panel hidden" id="panel-security">
+          <div class="glass-card">
+            <div class="glass-card-title">Đổi mật khẩu</div>
+            <div class="glass-card-subtitle">Đặt mật khẩu mạnh để bảo vệ tài khoản</div>
+            <form id="password-form">
+              <div class="form-group">
+                <label class="form-label">Mật khẩu hiện tại</label>
+                <div style="position:relative">
+                  <input type="password" id="current-password" class="glass-input" placeholder="Nhập mật khẩu hiện tại">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mật khẩu mới</label>
+                <div style="position:relative">
+                  <input type="password" id="new-password" class="glass-input" placeholder="Tối thiểu 6 ký tự">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Xác nhận mật khẩu mới</label>
+                <div style="position:relative">
+                  <input type="password" id="confirm-new-password" class="glass-input" placeholder="Nhập lại mật khẩu mới">
+                </div>
+              </div>
+              <div style="margin-top: 1.5rem">
+                <button type="submit" class="uiverse-btn uiverse-btn-primary"><i class="fa-solid fa-shield-check"></i> Cập nhật mật khẩu</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Appearance Panel -->
+        <div class="settings-panel hidden" id="panel-appearance">
+          <div class="glass-card">
+            <div class="glass-card-title">Giao diện</div>
+            <div class="glass-card-subtitle">Tùy chỉnh màu sắc và chế độ hiển thị</div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <strong>Giao diện Glassmorphism</strong>
+                <span>Chuyển đổi hiệu ứng kính mờ (Backdrop Blur)</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <strong>Ngôn ngữ</strong>
+                <span>Ngôn ngữ chính của hệ thống</span>
+              </div>
+              <select class="glass-input" style="width:150px; padding: 0.5rem; appearance: none;">
+                <option>English</option>
+                <option>Tiếng Việt</option>
+              </select>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <strong>Màu chủ đạo</strong>
+                <span>Màu nhận diện thương hiệu</span>
+              </div>
+              <div style="display:flex;gap:0.75rem">
+                <div style="width:28px;height:28px;border-radius:50%;background:#2563EB;border:3px solid white;cursor:pointer;box-shadow:var(--shadow-sm)"></div>
+                <div style="width:28px;height:28px;border-radius:50%;background:#06B6D4;cursor:pointer;border:3px solid transparent;box-shadow:var(--shadow-sm)"></div>
+                <div style="width:28px;height:28px;border-radius:50%;background:#F43F5E;cursor:pointer;border:3px solid transparent;box-shadow:var(--shadow-sm)"></div>
+                <div style="width:28px;height:28px;border-radius:50%;background:#10B981;cursor:pointer;border:3px solid transparent;box-shadow:var(--shadow-sm)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications Panel -->
+        <div class="settings-panel hidden" id="panel-notifications">
+          <div class="glass-card">
+            <div class="glass-card-title">Cài đặt thông báo</div>
+            <div class="glass-card-subtitle">Chọn loại thông báo bạn muốn nhận</div>
+            <form id="notif-form">
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <strong>Thông báo qua email</strong>
+                  <span>Nhận email khi có hoạt động quan trọng</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notif-email" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <strong>Nhắc nhở điểm danh</strong>
+                  <span>Thông báo khi chưa điểm danh buổi học</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notif-attendance" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <strong>Kết quả kiểm tra</strong>
+                  <span>Thông báo khi học sinh nộp bài</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notif-grade" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <strong>Thông báo chung</strong>
+                  <span>Cập nhật về hệ thống và tính năng mới</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="notif-announcement">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div style="margin-top:1.5rem">
+                <button type="submit" class="uiverse-btn uiverse-btn-primary"><i class="fa-solid fa-save"></i> Lưu cài đặt</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Danger Zone Panel -->
+        <div class="settings-panel hidden" id="panel-danger">
+          <div class="glass-card danger-zone">
+            <div class="glass-card-title"><i class="fa-solid fa-triangle-exclamation"></i> Vùng nguy hiểm</div>
+            <div class="glass-card-subtitle">Các hành động này không thể hoàn tác</div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <strong>Xuất dữ liệu</strong>
+                <span>Tải xuống toàn bộ dữ liệu của bạn dưới dạng JSON</span>
+              </div>
+              <button class="uiverse-btn" onclick="exportAllData()"><i class="fa-solid fa-download"></i> Xuất dữ liệu</button>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <strong>Xóa toàn bộ dữ liệu</strong>
+                <span>Xóa tất cả lớp học, học sinh, và lịch sử</span>
+              </div>
+              <button class="uiverse-btn uiverse-btn-danger" onclick="clearAllData()"><i class="fa-solid fa-trash"></i> Xóa dữ liệu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js?v=1785041015"></script>
+  <script src="js/settings.js?v=1785041214"></script>
+  <script>
+    function exportAllData() {
+      const data = { classes: Store.get('classes',[]), students: Store.get('students',[]), schedule: Store.get('schedule',[]) };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'teachhub_data.json';
+      a.click();
+      showToast({ type: 'success', title: 'Export', message: 'Đã xuất dữ liệu thành công.' });
+    }
+
+    function clearAllData() {
+      showToast({ type: 'warning', title: 'Cảnh báo', message: 'Chức năng xóa dữ liệu đã được kích hoạt.' });
+      // ['classes','students','schedule','attendance_history'].forEach(k => Store.remove(k));
+    }
+  </script>
+</body>
+</html>

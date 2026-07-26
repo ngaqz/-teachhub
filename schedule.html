@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Schedule — TeachHub</title>
+  
+  <link rel="stylesheet" href="style.css?v=1785041015">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css?v=1785041015" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=1785041015">
+  <style>
+    .timetable-wrapper { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.4); border-radius: var(--radius-xl); overflow: hidden; margin-top: 2rem; box-shadow: var(--shadow-md); }
+    .timetable { width: 100%; border-collapse: collapse; text-align: left; }
+    .timetable th, .timetable td { padding: 1.25rem; border: 1px solid rgba(0,0,0,0.05); }
+    .timetable th { background: rgba(255,255,255,0.7); font-weight: 700; color: var(--text-primary); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em; }
+    .timetable-cell { min-width: 140px; height: 110px; vertical-align: top; transition: var(--transition-fast); position: relative; }
+    .empty-cell:hover { background: rgba(255,255,255,0.5); cursor: pointer; }
+    .add-cell-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--text-muted); opacity: 0; transition: var(--transition); }
+    .empty-cell:hover .add-cell-hint { opacity: 1; transform: scale(1.2); color: var(--primary-blue); }
+    
+    .period-cell { background: rgba(255,255,255,0.4); text-align: center; font-weight: 600; width: 80px; }
+    .period-num { font-size: 0.95rem; color: var(--text-primary); }
+    .period-time { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
+    
+    .has-class { background: rgba(255,255,255,0.8); border: 1px solid transparent; }
+    .schedule-item { padding: 0.75rem; border-radius: var(--radius-md); height: 100%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.02); position: relative; }
+    .schedule-item-class { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .schedule-item-subject { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 500; }
+    .schedule-item-room { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.25rem; }
+    
+    .schedule-item-actions { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.25rem; opacity: 0; transition: var(--transition); }
+    .has-class:hover .schedule-item-actions { opacity: 1; }
+    .sched-btn { background: var(--bg); border: none; width: 24px; height: 24px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); cursor: pointer; transition: var(--transition-fast); }
+    .sched-btn:hover { background: var(--primary-blue-light); color: white; }
+    .sched-btn.danger:hover { background: var(--error); color: white; }
+    
+    .stats-header { display: flex; gap: 1.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .sched-stat { background: var(--card-bg); padding: 1rem 1.5rem; border-radius: var(--radius-lg); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.4); text-align: center; flex: 1; min-width: 150px; }
+    .sched-stat-val { font-size: 1.5rem; font-weight: 800; color: var(--primary-blue); }
+    .sched-stat-lbl { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-top: 0.25rem; }
+    
+    .schedule-legend { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; padding: 1rem; background: rgba(255,255,255,0.5); border-radius: var(--radius-lg); }
+    .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 500; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR (TOPBAR) -->
+  <header class="topbar">
+    <div class="topbar-container">
+      <div class="topbar-brand" onclick="window.location.href='index.html'">
+        <div class="brand-icon-box"><i class="fa-solid fa-bolt"></i></div>
+        <span class="brand-text">TeachHub</span>
+        <span class="brand-badge">PRO</span>
+      </div>
+      <nav class="topbar-nav" id="topbar-nav">
+        <a href="dashboard.html" class="topbar-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+        <a href="classes.html" class="topbar-link"><i class="fa-solid fa-school"></i><span>Classes</span></a>
+        <a href="students.html" class="topbar-link"><i class="fa-solid fa-graduation-cap"></i><span>Students</span></a>
+        <a href="attendance.html" class="topbar-link"><i class="fa-solid fa-clipboard-user"></i><span>Attendance</span></a>
+        <a href="schedule.html" class="topbar-link active"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
+        <a href="chat.html" class="topbar-link"><i class="fa-solid fa-comments"></i><span>Messages</span><span class="nav-badge-pill">3</span></a>
+        <a href="settings.html" class="topbar-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+      </nav>
+      <div class="topbar-toolbar">
+        <button class="toolbar-btn" title="Quick Search" onclick="showToast({type:'info',title:'Search',message:'Quick search activated'})"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button class="toolbar-btn" title="Notifications"><i class="fa-regular fa-bell"></i><span class="notif-dot-active"></span></button>
+        <div class="user-profile-chip" title="Profile Settings" onclick="window.location.href='settings.html'">
+          <div class="user-avatar-circle">TL</div>
+          <span class="user-name-text">Trúc Linh</span>
+        </div>
+        <button class="btn-signout" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Sign Out</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+    <section class="welcome-banner animate-fade delay-1" style="margin-bottom:1.5rem">
+      <div class="welcome-content" style="flex-direction: row; justify-content: space-between; align-items: center; width: 100%;">
+        <div>
+          <div class="welcome-badge-pill"><i class="fa-regular fa-calendar"></i> Schedule</div>
+          <h1 class="welcome-title" style="margin: 0.5rem 0;">Thời khóa biểu</h1>
+          <p class="welcome-subtitle">Lịch dạy trong tuần của bạn.</p>
+        </div>
+        <div>
+          <button class="uiverse-btn uiverse-btn-danger" onclick="clearSchedule()">
+            <i class="fa-solid fa-trash-can"></i> Xóa lịch
+          </button>
+          <button class="uiverse-btn uiverse-btn-primary" onclick="openAddSchedule()">
+            <i class="fa-solid fa-plus"></i> Thêm tiết học
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats-header animate-fade delay-2">
+      <div class="glass-card sched-stat">
+        <div class="glass-card sched-stat-val" id="sched-total-periods">0</div>
+        <div class="glass-card sched-stat-lbl">Tổng số tiết</div>
+      </div>
+      <div class="glass-card sched-stat">
+        <div class="glass-card sched-stat-val" id="sched-days">0</div>
+        <div class="glass-card sched-stat-lbl">Ngày dạy</div>
+      </div>
+      <div class="glass-card sched-stat">
+        <div class="glass-card sched-stat-val" id="sched-classes">0</div>
+        <div class="glass-card sched-stat-lbl">Số lớp dạy</div>
+      </div>
+    </div>
+
+    <div class="glass-card timetable-wrapper animate-fade delay-3">
+      <div style="overflow-x:auto">
+        <table class="timetable">
+          <thead>
+            <tr>
+              <th style="width:80px">Tiết</th>
+              <th>Thứ 2</th>
+              <th>Thứ 3</th>
+              <th>Thứ 4</th>
+              <th>Thứ 5</th>
+              <th>Thứ 6</th>
+              <th>Thứ 7</th>
+            </tr>
+          </thead>
+          <tbody id="timetable-body">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="schedule-legend" class="schedule-legend animate-fade delay-4"></div>
+  </main>
+
+  <!-- Add/Edit Schedule Modal -->
+  <div class="modal-overlay hidden" id="schedule-modal">
+    <div class="modal glass-card" style="background: rgba(255,255,255,0.85); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.5); border-radius: var(--radius-xl);">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-schedule-title">Thêm tiết học</div>
+          <div class="modal-subtitle">Chọn lớp và thời gian</div>
+        </div>
+        <button class="modal-close" onclick="closeModal('schedule-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="schedule-form">
+          <div class="form-group">
+            <label class="form-label">Lớp *</label>
+            <select id="sched-class" class="glass-input" style="appearance: none;"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Môn học *</label>
+            <details class="custom-details" id="sched-subject-dropdown">
+              <summary><span id="sched-subject-summary-text">Chọn môn học</span> <i class="fa-solid fa-chevron-down"></i></summary>
+              <div class="custom-details-content" id="sched-subject-list">
+                <div class="dropdown-option" onclick="document.getElementById('sched-subject').value='Toán'; document.getElementById('sched-subject-summary-text').textContent='Toán'; document.getElementById('sched-subject-dropdown').removeAttribute('open');">Toán</div>
+                <div class="dropdown-option" onclick="document.getElementById('sched-subject').value='Vật lý'; document.getElementById('sched-subject-summary-text').textContent='Vật lý'; document.getElementById('sched-subject-dropdown').removeAttribute('open');">Vật lý</div>
+                <div class="dropdown-option" onclick="document.getElementById('sched-subject').value='Hóa học'; document.getElementById('sched-subject-summary-text').textContent='Hóa học'; document.getElementById('sched-subject-dropdown').removeAttribute('open');">Hóa học</div>
+                <div class="dropdown-option" onclick="document.getElementById('sched-subject').value='Ngữ văn'; document.getElementById('sched-subject-summary-text').textContent='Ngữ văn'; document.getElementById('sched-subject-dropdown').removeAttribute('open');">Ngữ văn</div>
+                <div class="dropdown-option" onclick="document.getElementById('sched-subject').value='Tiếng Anh'; document.getElementById('sched-subject-summary-text').textContent='Tiếng Anh'; document.getElementById('sched-subject-dropdown').removeAttribute('open');">Tiếng Anh</div>
+              </div>
+            </details>
+            <input type="hidden" id="sched-subject">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phòng học *</label>
+            <input type="text" id="sched-room" class="glass-input" placeholder="Ví dụ: P.201">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div class="form-group">
+              <label class="form-label">Ngày trong tuần *</label>
+              <select id="sched-day" class="glass-input" style="appearance: none;">
+                <option value="0">Thứ 2</option>
+                <option value="1">Thứ 3</option>
+                <option value="2">Thứ 4</option>
+                <option value="3">Thứ 5</option>
+                <option value="4">Thứ 6</option>
+                <option value="5">Thứ 7</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tiết *</label>
+              <select id="sched-period" class="glass-input" style="appearance: none;">
+                <option value="1">Tiết 1 — 07:00</option>
+                <option value="2">Tiết 2 — 07:50</option>
+                <option value="3">Tiết 3 — 08:45</option>
+                <option value="4">Tiết 4 — 09:40</option>
+                <option value="5">Tiết 5 — 10:30</option>
+                <option value="6">Tiết 6 — 13:00</option>
+                <option value="7">Tiết 7 — 13:50</option>
+                <option value="8">Tiết 8 — 14:45</option>
+                <option value="9">Tiết 9 — 15:35</option>
+                <option value="10">Tiết 10 — 16:25</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="uiverse-btn" onclick="closeModal('schedule-modal')">Hủy</button>
+        <button class="uiverse-btn uiverse-btn-primary" onclick="saveScheduleItem()"><i class="fa-solid fa-save"></i> Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=1785041015"></script>
+  <script src="js/schedule.js?v=1785041015"></script>
+</body>
+</html>

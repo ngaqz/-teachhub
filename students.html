@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Students — TeachHub</title>
+  
+  <link rel="stylesheet" href="style.css?v=1785041015">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css?v=1785041015" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=1785041015">
+  <style>
+    .student-stats { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .stu-stat-card { flex: 1; min-width: 200px; background: var(--card-bg); padding: 1.5rem; border-radius: var(--radius-xl); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.4); box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 1rem; }
+    .stu-stat-icon { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .stu-stat-val { font-size: 1.75rem; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+    .stu-stat-lbl { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+    
+    .filter-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; background: var(--card-bg); padding: 1rem; border-radius: var(--radius-xl); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.4); box-shadow: var(--shadow-sm); }
+    .search-input-wrapper { flex: 1; min-width: 250px; position: relative; display: flex; align-items: center; }
+    .search-input-wrapper i { position: absolute; left: 1.25rem; color: var(--text-muted); }
+    .search-input-wrapper input { width: 100%; height: 48px; padding: 0 1.25rem 0 2.75rem; border-radius: var(--radius-lg); background: #fff; border: 1px solid rgba(0,0,0,0.05); outline: none; transition: var(--transition-fast); }
+    .search-input-wrapper input:focus { border-color: var(--primary-blue-light); box-shadow: 0 0 0 4px rgba(59,130,246,0.1); }
+    .filter-select { padding: 0.75rem 1rem; border-radius: var(--radius-lg); border: 1px solid rgba(0,0,0,0.05); outline: none; min-width: 150px; background: #fff; cursor: pointer; }
+    
+    .data-table-wrapper { background: var(--card-bg); border-radius: var(--radius-xl); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.4); box-shadow: var(--shadow-sm); overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .data-table th, .data-table td { padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    .data-table th { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em; background: rgba(255,255,255,0.5); }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(255,255,255,0.5); }
+    
+    .student-cell { display: flex; align-items: center; gap: 1rem; }
+    .student-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--primary-blue); border: 2px solid white; box-shadow: var(--shadow-sm); }
+    .student-name { font-weight: 700; color: var(--text-primary); font-size: 0.95rem; }
+    .student-code { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.1rem; }
+    
+    .status-badge { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; }
+    .status-active { background: var(--success-bg); color: var(--success); }
+    .status-inactive { background: var(--error-bg); color: var(--error); }
+    
+    .action-btn-group { display: flex; gap: 0.5rem; }
+    .action-btn-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); border: none; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition-fast); color: var(--text-secondary); box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .action-btn-icon:hover { background: var(--primary-blue-light); color: white; transform: translateY(-2px); }
+    .action-btn-icon.danger:hover { background: var(--error); color: white; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR (TOPBAR) -->
+  <header class="topbar">
+    <div class="topbar-container">
+      <div class="topbar-brand" onclick="window.location.href='index.html'">
+        <div class="brand-icon-box"><i class="fa-solid fa-bolt"></i></div>
+        <span class="brand-text">TeachHub</span>
+        <span class="brand-badge">PRO</span>
+      </div>
+      <nav class="topbar-nav" id="topbar-nav">
+        <a href="dashboard.html" class="topbar-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+        <a href="classes.html" class="topbar-link"><i class="fa-solid fa-school"></i><span>Classes</span></a>
+        <a href="students.html" class="topbar-link active"><i class="fa-solid fa-graduation-cap"></i><span>Students</span></a>
+        <a href="attendance.html" class="topbar-link"><i class="fa-solid fa-clipboard-user"></i><span>Attendance</span></a>
+        <a href="schedule.html" class="topbar-link"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
+        <a href="chat.html" class="topbar-link"><i class="fa-solid fa-comments"></i><span>Messages</span><span class="nav-badge-pill">3</span></a>
+        <a href="settings.html" class="topbar-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+      </nav>
+      <div class="topbar-toolbar">
+        <button class="toolbar-btn" title="Quick Search" onclick="showToast({type:'info',title:'Search',message:'Quick search activated'})"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button class="toolbar-btn" title="Notifications"><i class="fa-regular fa-bell"></i><span class="notif-dot-active"></span></button>
+        <div class="user-profile-chip" title="Profile Settings" onclick="window.location.href='settings.html'">
+          <div class="user-avatar-circle">TL</div>
+          <span class="user-name-text">Trúc Linh</span>
+        </div>
+        <button class="btn-signout" onclick="Auth.logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Sign Out</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+    <section class="welcome-banner animate-fade delay-1" style="margin-bottom:1.5rem">
+      <div class="welcome-content" style="flex-direction: row; justify-content: space-between; align-items: center; width: 100%;">
+        <div>
+          <div class="welcome-badge-pill"><i class="fa-solid fa-users"></i> Student Directory</div>
+          <h1 class="welcome-title" style="margin: 0.5rem 0;">Student List</h1>
+          <p class="welcome-subtitle">Manage student profiles and track their academic progress.</p>
+        </div>
+        <div>
+          <button class="uiverse-btn uiverse-btn-primary" onclick="openAddStudentModal()">
+            <i class="fa-solid fa-user-plus"></i> Add Student
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="student-stats animate-fade delay-2">
+      <div class="glass-card stu-glass-card stat-card">
+        <div class="stu-stat-icon" style="background:var(--accent-indigo-bg);color:var(--accent-indigo)"><i class="fa-solid fa-users"></i></div>
+        <div>
+          <div class="stu-stat-val" id="stat-total-students">0</div>
+          <div class="stu-stat-lbl">Total Students</div>
+        </div>
+      </div>
+      <div class="glass-card stu-glass-card stat-card">
+        <div class="stu-stat-icon" style="background:var(--accent-emerald-bg);color:var(--accent-emerald)"><i class="fa-solid fa-user-check"></i></div>
+        <div>
+          <div class="stu-stat-val" id="stat-active-students">0</div>
+          <div class="stu-stat-lbl">Active Students</div>
+        </div>
+      </div>
+      <div class="glass-card stu-glass-card stat-card">
+        <div class="stu-stat-icon" style="background:var(--accent-amber-bg);color:var(--accent-amber)"><i class="fa-solid fa-mars-and-venus"></i></div>
+        <div>
+          <div class="stu-stat-val"><span id="stat-male">0</span> / <span id="stat-female">0</span></div>
+          <div class="stu-stat-lbl">Male / Female</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card filter-bar animate-fade delay-3">
+      <div class="search-input-wrapper">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="stu-search" placeholder="Search by name, ID, class...">
+      </div>
+      <select id="stu-class-filter" class="filter-select" style="appearance: none;">
+        <option value="">All Classes</option>
+      </select>
+      <select id="stu-status-filter" class="filter-select" style="appearance: none;">
+        <option value="">All Statuses</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+
+    <div class="glass-card data-table-wrapper animate-fade delay-4">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Class</th>
+            <th>Date of Birth</th>
+            <th>Gender</th>
+            <th>GPA</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="student-list-body">
+          <!-- Rendered dynamically -->
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- Add/Edit Student Modal -->
+  <div class="modal-overlay hidden" id="student-modal">
+    <div class="modal glass-card" style="background: rgba(255,255,255,0.85); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.5); border-radius: var(--radius-xl);">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-student-title">Add Student</div>
+          <div class="modal-subtitle">Enter student information</div>
+        </div>
+        <button class="modal-close" onclick="closeModal('student-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="student-form">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <div class="search-input-wrapper">
+              <i class="fa-regular fa-user" style="left: 1rem; top: 1rem; position: absolute;"></i>
+              <input type="text" id="stu-name" class="glass-input" style="padding-left: 2.5rem;" placeholder="Student full name">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+            <div class="form-group">
+              <label class="form-label">Class *</label>
+              <select id="student-class" class="glass-input" style="appearance: none;"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gender</label>
+              <select id="stu-gender" class="glass-input" style="appearance: none;">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+            <div class="form-group">
+              <label class="form-label">Date of Birth</label>
+              <input type="date" id="stu-dob" class="glass-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <select id="stu-status" class="glass-input" style="appearance: none;">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+            <div class="form-group">
+              <label class="form-label">Parent Email</label>
+              <input type="email" id="stu-email" class="glass-input" placeholder="parent@gmail.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Parent Phone</label>
+              <input type="tel" id="stu-phone" class="glass-input" placeholder="+1 555 000 0000">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="uiverse-btn" onclick="closeModal('student-modal')">Cancel</button>
+        <button class="uiverse-btn uiverse-btn-primary" onclick="saveStudent()"><i class="fa-solid fa-save"></i> Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=1785041015"></script>
+  <script src="js/students.js?v=1785041015"></script>
+</body>
+</html>
